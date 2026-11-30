@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "Lumen",
-  "version": "1.1.0",
-  "description": "Sinais automatizados sobre fontes para apoiar uma navegação mais consciente",
+  "version": "1.2.0",
+  "description": "Sinais sobre fontes e checagem de posts de redes sociais para uma navegação mais consciente",
 
-  "permissions": ["tabs", "storage"],
+  "permissions": ["tabs", "storage", "contextMenus"],
   "host_permissions": ["http://localhost:3000/*"],
 
   "background": {

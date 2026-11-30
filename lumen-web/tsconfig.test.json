@@ -13,6 +13,7 @@
   },
   "include": [
     "src/app/lib/api.ts",
+    "src/app/lib/claim.ts",
     "src/app/lib/dashboardData.ts",
     "src/app/lib/extensionAuth.ts",
     "src/app/lib/ui.ts",

@@ -14,6 +14,7 @@ import { useDashboardData } from "./use-dashboard-data";
 import { useExtensionConnection } from "./use-extension-connection";
 import { useExtensionSessions } from "./use-extension-sessions";
 import { ExtensionSessionsCard } from "./components/extension-sessions-card";
+import { ClaimCheckCard } from "./components/claim-check-card";
 import styles from "./dashboard.module.css";
 
 const TOUR_KEY = "lumen_dashboard_tour_done_v1";
@@ -120,6 +121,7 @@ export default function DashboardPage() {
             void extensionSessions.revoke(sessionId).then(() => extension.refresh());
           }
         }} />}
+      {!dashboard.demo && <ClaimCheckCard />}
       <HelpCard onOpenTutorial={() => setTourOpen(true)} />
     </main>}
 

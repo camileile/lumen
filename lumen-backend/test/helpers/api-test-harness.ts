@@ -11,6 +11,7 @@ const nativeFetch = globalThis.fetch.bind(globalThis);
 const loadModule = createRequire(__filename);
 const TEST_JWT_SECRET = "test-only-secret-do-not-use-in-production";
 const TEST_PROVIDER_BASE_URL = "https://openrouter.test/api/v1";
+const TEST_FACT_CHECK_BASE_URL = "https://factchecktools.test/v1alpha1";
 
 export type ApiResponse = {
   status: number;
@@ -24,6 +25,7 @@ export type TestApi = {
   request: (route: string, init?: RequestInit) => Promise<ApiResponse>;
   resetDatabase: () => Promise<void>;
   mockOpenRouter: (handler: typeof fetch) => void;
+  mockProviders: (handlers: { openRouter?: typeof fetch; factCheck?: typeof fetch }) => void;
   restoreFetch: () => void;
   close: () => Promise<void>;
 };
@@ -38,6 +40,7 @@ export async function createTestApi(
     registerLimit?: number;
     loginLimit?: number;
     analyzeLimit?: number;
+    claimLimit?: number;
     extensionAuthorizeLimit?: number;
     extensionExchangeLimit?: number;
     historyMetricsLimit?: number;
@@ -55,6 +58,9 @@ export async function createTestApi(
   process.env.RATE_LIMIT_REGISTER_MAX = String(options.registerLimit ?? 1000);
   process.env.RATE_LIMIT_LOGIN_MAX = String(options.loginLimit ?? 1000);
   process.env.RATE_LIMIT_ANALYZE_MAX = String(options.analyzeLimit ?? 1000);
+  process.env.RATE_LIMIT_CLAIM_MAX = String(options.claimLimit ?? 1000);
+  process.env.GOOGLE_FACT_CHECK_API_KEY = "test-only-fact-check-key";
+  process.env.FACT_CHECK_BASE_URL = TEST_FACT_CHECK_BASE_URL;
   process.env.RATE_LIMIT_EXTENSION_AUTHORIZE_MAX = String(options.extensionAuthorizeLimit ?? 1000);
   process.env.RATE_LIMIT_EXTENSION_EXCHANGE_MAX = String(options.extensionExchangeLimit ?? 1000);
   process.env.ANALYZE_DUPLICATE_WINDOW_SECONDS = "30";
@@ -94,6 +100,20 @@ export async function createTestApi(
       globalThis.fetch = (async (input, init) => {
         const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
         if (url.startsWith(TEST_PROVIDER_BASE_URL)) return handler(input, init);
+        return nativeFetch(input, init);
+      }) as typeof fetch;
+    },
+    mockProviders(handlers) {
+      globalThis.fetch = (async (input, init) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (url.startsWith(TEST_PROVIDER_BASE_URL)) {
+          if (!handlers.openRouter) throw new Error("synthetic OpenRouter outage");
+          return handlers.openRouter(input, init);
+        }
+        if (url.startsWith(TEST_FACT_CHECK_BASE_URL)) {
+          if (!handlers.factCheck) throw new Error("synthetic fact-check outage");
+          return handlers.factCheck(input, init);
+        }
         return nativeFetch(input, init);
       }) as typeof fetch;
     },

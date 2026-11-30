@@ -4,7 +4,9 @@
 
 Lumen is a digital awareness prototype that helps users reflect on the sources they visit online. The current product classifies submitted URLs primarily from domain-based rules and can optionally ask OpenRouter for a classification.
 
-Lumen does not currently verify whether an article is true or false, and it does not analyze the complete article content. Its score and A/B/C/D labels are automated indicators, not objective factual verdicts.
+Because the domain says nothing about a social-network post, Lumen also offers **claim checks**: the user selects or pastes a post's text, reviews it, and Lumen searches published fact-checks (Google Fact Check Tools API, which indexes Brazilian agencies), flags explainable warning signals in the text, and classifies cited sources. Claim checks are on-demand only, minimize personal identifiers on-device, and are never persisted. See `docs/SOCIAL_CLAIM_CHECKS.md`.
+
+Lumen does not decide on its own whether an article or post is true or false. Its score, A/B/C/D labels and warning signals are automated indicators; factual verdicts shown in claim checks come from the cited fact-checking agencies.
 
 ## Architecture
 
@@ -66,6 +68,10 @@ Backend (`lumen-backend/.env`):
 | `OPENROUTER_SITE_URL` | Application URL sent to OpenRouter | `http://localhost:3001` |
 | `OPENROUTER_APP_NAME` | Application name sent to OpenRouter | `Lumen` |
 | `OPENROUTER_TIMEOUT_MS` | Deadline for the whole provider request, including the response body | `20000` (default) |
+| `GOOGLE_FACT_CHECK_API_KEY` | Optional key for published fact-check search in claim checks | Obtain your own key |
+| `FACT_CHECK_BASE_URL` | Fact Check Tools API base | `https://factchecktools.googleapis.com/v1alpha1` |
+| `FACT_CHECK_TIMEOUT_MS` | Deadline for the fact-check search | `8000` (default) |
+| `RATE_LIMIT_CLAIM_MAX` / `RATE_LIMIT_CLAIM_WINDOW_SECONDS` | Claim checks per user and IP | `10` / `60` |
 
 Frontend (`lumen-web/.env.local`):
 
@@ -178,7 +184,7 @@ Pull Requests targeting `main`, pushes to `main`, and a weekly schedule run thes
 
 ## Current Limitations
 
-- Analysis is based mainly on the URL's domain and static source lists.
-- Complete article-content analysis and factual verification are not implemented.
+- Source analysis is based mainly on the URL's domain and static source lists.
+- Claim checks analyze text only; images, video and audio are not analyzed yet, and fact-check coverage depends on agencies publishing ClaimReview data.
 - SQLite remains appropriate for local/prototype use; a production database decision depends on measured concurrency and deployment requirements.
 - The project is being modernized incrementally; see `docs/PROJECT_AUDIT.md` and `docs/FOUNDATION_STATUS.md` for scope and remaining work.

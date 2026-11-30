@@ -1,5 +1,9 @@
 [
   "background.js",
+  "claim.css",
+  "claim.html",
+  "claim.js",
+  "claim-text.js",
   "config.js",
   "content.js",
   "domain-classifier.js",

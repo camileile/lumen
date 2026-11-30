@@ -193,3 +193,8 @@ document.getElementById("reanalyze").addEventListener("click", async () => {
     });
   });
 });
+
+document.getElementById("openClaimCheck").addEventListener("click", async () => {
+  const result = await chrome.runtime.sendMessage({ type: "OPEN_CLAIM_CHECK" }).catch(() => ({ ok: false }));
+  if (result?.ok) window.close();
+});

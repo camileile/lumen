@@ -77,6 +77,10 @@ Before real-user production, the owner must define:
 - legal/privacy wording for the chosen jurisdictions;
 - whether aggregate/anonymized data is retained.
 
+## Social Post Claim Checks
+
+Claim checks (`docs/SOCIAL_CLAIM_CHECKS.md`) follow the same explicit-action rule: only text the user selects and confirms is sent. The extension reads the selection through the context menu, not the page DOM; profiles, e-mails, phone numbers and CPF-like numbers are replaced on-device and again on the server. OpenRouter receives the minimized text without links, the Google Fact Check Tools API receives only a short keyword query, and nothing from a claim check is persisted.
+
 ## Known Limitations
 
 - The editorial source list remains small and duplicated between backend and extension.

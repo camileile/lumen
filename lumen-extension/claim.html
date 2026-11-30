@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen · Verificar post</title>
+  <link rel="stylesheet" href="popup.css" />
+  <link rel="stylesheet" href="claim.css" />
+</head>
+<body class="claimPage">
+  <main class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="dot"></div>
+        <h1>Verificar post</h1>
+      </div>
+      <span id="platform" class="estado" hidden></span>
+    </header>
+
+    <form id="claimForm" class="card stack" aria-labelledby="review-title">
+      <h2 id="review-title" class="label">1. Revise o que será enviado</h2>
+      <label for="claimText" class="visuallyHidden">Texto do post</label>
+      <textarea id="claimText" rows="7" maxlength="2000" placeholder="Cole ou selecione o texto do post (mínimo de 20 caracteres)."></textarea>
+      <div class="row">
+        <span id="charCount" class="muted small">0/2000</span>
+        <span class="muted small">Perfis, telefones e e-mails viram [perfil], [telefone], [e-mail].</span>
+      </div>
+      <p class="muted small privacyNote">
+        Só este texto é enviado ao Lumen. Seu usuário, o autor do post, a página e os comentários não são enviados.
+        O resultado não é salvo no seu histórico.
+      </p>
+      <button id="submitClaim" class="btn" type="submit">Verificar</button>
+    </form>
+
+    <section id="accountNotice" class="card stack" hidden aria-live="polite">
+      <strong>Conecte sua conta Lumen</strong>
+      <span class="muted small">A busca em agências de checagem exige uma conta conectada à extensão.</span>
+      <button id="connectAccount" class="btn" type="button">Entrar com Lumen</button>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="result" class="stack" hidden aria-labelledby="result-title">
+      <h2 id="result-title" class="label">2. Resultado</h2>
+
+      <article id="verdict" class="card verdict">
+        <strong id="verdictHeadline"></strong>
+        <p id="verdictDetail" class="muted small"></p>
+      </article>
+
+      <article class="card stack">
+        <h3 class="label">Checagens publicadas</h3>
+        <p id="claimSummary" class="small"></p>
+        <ul id="factChecks" class="list"></ul>
+      </article>
+
+      <article class="card stack">
+        <h3 class="label">Sinais de alerta no texto</h3>
+        <ul id="signals" class="list"></ul>
+      </article>
+
+      <article id="linksCard" class="card stack" hidden>
+        <h3 class="label">Fontes citadas no post</h3>
+        <ul id="links" class="list"></ul>
+      </article>
+
+      <p id="notice" class="muted small"></p>
+    </section>
+  </main>
+
+  <script src="claim-text.js"></script>
+  <script src="claim.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-importScripts("config.js", "score-contract.js", "domain-classifier.js", "handshake-policy.js", "privacy-url.js", "observation-policy.js", "extension-auth.js");
+importScripts("config.js", "score-contract.js", "domain-classifier.js", "handshake-policy.js", "privacy-url.js", "observation-policy.js", "extension-auth.js", "claim-text.js");
 
 const API_URL = LumenConfig.apiBaseUrl;
 
@@ -333,6 +333,76 @@ async function accountStatus() {
   return { ok: true, connected: true, user: session.user, expiresAt: session.refreshExpiresAt };
 }
 
+const CLAIM_MENU_ID = "lumen-check-claim";
+
+function registerClaimMenu() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: CLAIM_MENU_ID,
+      title: "Verificar com Lumen",
+      contexts: ["selection"],
+    });
+  });
+}
+
+chrome.runtime.onInstalled.addListener(registerClaimMenu);
+chrome.runtime.onStartup.addListener(registerClaimMenu);
+
+async function openClaimWindow() {
+  await chrome.windows.create({
+    url: chrome.runtime.getURL("claim.html"),
+    type: "popup",
+    width: 460,
+    height: 720,
+  });
+}
+
+// The selection is read only after an explicit right-click on "Verificar com Lumen". It is minimized
+// on-device and kept in memory-only session storage until the user reviews and confirms it.
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== CLAIM_MENU_ID) return;
+  const pending = LumenClaimText.createPending(info.selectionText || "", tab?.url || "", Date.now());
+  void chrome.storage.session.set({ [LumenClaimText.pendingKey]: pending })
+    .then(openClaimWindow)
+    .catch(() => {});
+});
+
+async function takePendingClaim() {
+  const stored = await chrome.storage.session.get([LumenClaimText.pendingKey]);
+  await chrome.storage.session.remove([LumenClaimText.pendingKey]);
+  return LumenClaimText.readPending(stored[LumenClaimText.pendingKey], Date.now());
+}
+
+async function checkClaim(rawText) {
+  const text = LumenClaimText.minimize(rawText);
+  if (!LumenClaimText.isLongEnough(text)) {
+    return { ok: false, error: "Selecione um trecho maior do post para verificar." };
+  }
+
+  let response;
+  try {
+    response = await authenticatedFetch("/analyze/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+  } catch {
+    return { ok: false, needsAccount: true, error: "Conecte sua conta Lumen para verificar posts." };
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401) {
+    return { ok: false, needsAccount: true, error: "Conecte sua conta Lumen para verificar posts." };
+  }
+  if (!response.ok) {
+    return { ok: false, error: typeof data?.error === "string" ? data.error : "Não foi possível verificar agora." };
+  }
+  if (!data?.verdict || !data?.factChecks || !Array.isArray(data?.signals)) {
+    return { ok: false, error: "Resposta do Lumen inválida." };
+  }
+  return { ok: true, result: data };
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     if (msg.type === "GET_CONTENT_STATE") {
@@ -446,6 +516,25 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       await storeAccountSession(data);
       await chrome.storage.session.remove([LumenExtensionAuth.keys.pending]);
       sendResponse({ ok: true, user: data.user });
+      return;
+    }
+
+    if (msg.type === "GET_PENDING_CLAIM") {
+      if (!isExtensionSender(sender)) return sendResponse({ ok: false, error: "Invalid sender" });
+      sendResponse({ ok: true, pending: await takePendingClaim() });
+      return;
+    }
+
+    if (msg.type === "CHECK_CLAIM") {
+      if (!isExtensionSender(sender)) return sendResponse({ ok: false, error: "Invalid sender" });
+      sendResponse(await checkClaim(msg.text));
+      return;
+    }
+
+    if (msg.type === "OPEN_CLAIM_CHECK") {
+      if (!isExtensionSender(sender)) return sendResponse({ ok: false, error: "Invalid sender" });
+      await openClaimWindow();
+      sendResponse({ ok: true });
       return;
     }
 

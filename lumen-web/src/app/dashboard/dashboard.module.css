@@ -1303,6 +1303,82 @@
 .tourCard { border-radius: 22px; border-color: var(--dashboard-border); background: #1b222e; }
 .tourPrimary { color: #071a15; border: 0; background: linear-gradient(135deg, #8af8d0, #02d091); }
 
+/* ===== CLAIM CHECK (social posts) ===== */
+.claimCard {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  column-gap: 32px;
+  row-gap: 18px;
+  padding: 24px 26px;
+}
+.claimIntro h3 { margin: 0 0 8px; color: #f1f4fa; font-size: 18px; letter-spacing: -0.02em; }
+.claimIntro .helpText { margin: 0; font-size: 13px; line-height: 1.55; }
+.claimForm { display: grid; gap: 10px; align-content: start; }
+.claimTextarea {
+  width: 100%;
+  min-height: 132px;
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--dashboard-border);
+  background: rgba(7, 11, 18, 0.35);
+  color: #eff3fa;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.claimTextarea:focus { outline: none; border-color: rgba(124, 246, 202, 0.5); box-shadow: 0 0 0 3px rgba(2, 208, 145, 0.13); }
+.claimFormFooter { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.claimCount { color: #7f8b9e; font-size: 11px; }
+.claimSubmit {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  color: #071a15;
+  background: linear-gradient(135deg, #8af8d0, #02d091);
+  font-weight: 800;
+  cursor: pointer;
+}
+.claimSubmit:disabled { opacity: 0.65; cursor: progress; }
+.claimSubmit:focus-visible { outline: 2px solid #8af8d0; outline-offset: 3px; }
+.claimError { margin: 0; color: #ffb4b4; font-size: 12px; }
+.claimResult { grid-column: 1 / -1; display: grid; gap: 16px; }
+.claimResult:empty { display: none; }
+.claimVerdict {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--dashboard-border);
+  border-left: 4px solid rgba(140, 160, 190, 0.8);
+  background: rgba(7, 11, 18, 0.25);
+}
+.claimVerdict strong { color: #f1f4fa; font-size: 15px; line-height: 1.4; }
+.claimVerdict p { margin: 0; color: #aeb8ca; font-size: 12.5px; line-height: 1.5; }
+.verdict_fact_checked_false { border-left-color: rgba(255, 88, 88, 0.95); background: rgba(255, 88, 88, 0.08); }
+.verdict_fact_checked_misleading { border-left-color: rgba(255, 198, 74, 0.95); background: rgba(255, 198, 74, 0.07); }
+.verdict_fact_checked_true { border-left-color: rgba(40, 201, 121, 0.95); background: rgba(40, 201, 121, 0.07); }
+.claimAttention { justify-self: start; margin-top: 4px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--dashboard-border); color: #d8deed; font-size: 11px; }
+.claimColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.claimColumns h4 { margin: 0 0 10px; color: #eff3fa; font-size: 13px; }
+.claimColumns h4:not(:first-child) { margin-top: 16px; }
+.claimList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.claimList li { display: grid; gap: 4px; padding: 11px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.065); background: rgba(7, 11, 18, 0.22); color: #d8deed; font-size: 12px; line-height: 1.45; }
+.claimList li strong { color: #eff3fa; font-size: 12.5px; }
+.claimList a { color: #8af8d0; font-size: 12px; overflow-wrap: anywhere; }
+.claimMeta { margin: 0 0 8px; color: #8f9bad; font-size: 11.5px; line-height: 1.45; }
+.claimList .claimMeta { margin: 0; }
+.claimPill { justify-self: start; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--dashboard-border); font-size: 10.5px; font-weight: 700; }
+.rating_false { color: #ffc4c4; border-color: rgba(255, 88, 88, 0.45); }
+.rating_misleading { color: #ffe2a3; border-color: rgba(255, 198, 74, 0.45); }
+.rating_true { color: #b9f3d6; border-color: rgba(40, 201, 121, 0.45); }
+
+.grid .actionsCard { grid-row: 5; }
+.demoGrid .actionsCard { grid-row: 4; }
+
 @keyframes dashboardSpin { to { transform: rotate(360deg); } }
 @keyframes dashboardCardEnter {
   from { opacity: 0; transform: translateY(18px); }
@@ -1325,7 +1401,8 @@
   .distributionCard, .weeklyCard { grid-row: 3; }
   .historyCard:not(.extensionCard) { grid-column: 1 / -1; grid-row: 4; }
   .extensionCard { grid-column: 1 / -1; grid-row: 5; }
-  .actionsCard { grid-column: 1 / -1; grid-row: 6; }
+  .claimCard { grid-column: 1 / -1; grid-row: 6; }
+  .grid .actionsCard { grid-column: 1 / -1; grid-row: 7; }
   .demoGrid .actionsCard { grid-row: 5; }
 }
 
@@ -1363,6 +1440,9 @@
   .chartMock { height: 205px; }
   .actionsCard { display: block; }
   .actionsCard .helpText { margin-bottom: 18px; }
+  .claimCard, .grid .actionsCard, .demoGrid .actionsCard { grid-column: 1; grid-row: auto; }
+  .claimCard { grid-template-columns: 1fr; padding: 20px; }
+  .claimColumns { grid-template-columns: 1fr; }
   .tourBtn { width: 100%; }
 }
 

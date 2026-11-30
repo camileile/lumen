@@ -178,3 +178,4 @@ html, body{
 .privacyCard { margin-top: 12px; display: grid; gap: 8px; }
 .accountIdentity { font-size: 12px; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
+.claimCard { margin-top: 12px; display: grid; gap: 8px; }

@@ -106,3 +106,9 @@ export const extensionExchangeRateLimit = createRateLimiter({
   windowMs: positiveInteger("RATE_LIMIT_EXTENSION_EXCHANGE_WINDOW_SECONDS", 300) * 1000,
   key: ipKey,
 });
+
+export const claimCheckRateLimit = createRateLimiter({
+  max: positiveInteger("RATE_LIMIT_CLAIM_MAX", 10),
+  windowMs: positiveInteger("RATE_LIMIT_CLAIM_WINDOW_SECONDS", 60) * 1000,
+  key: (req) => `${(req as Request & { userId?: string }).userId ?? "anonymous"}:${ipKey(req)}`,
+});
