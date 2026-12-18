@@ -1,184 +1,99 @@
+<div align="center">
+
+<img src="lumen-web/public/mascot.png" width="120" alt="Lumen mascot, a small green pixel-art creature" />
+
 # Lumen
 
-## What is Lumen
+**Think twice before you trust a link.**
 
-Lumen is a digital awareness prototype that helps users reflect on the sources they visit online. The current product classifies submitted URLs primarily from domain-based rules and can optionally ask OpenRouter for a classification.
+A browser extension and dashboard that show signals about the sources you read online,<br />so you browse with more context and less autopilot.
 
-Lumen does not currently verify whether an article is true or false, and it does not analyze the complete article content. Its score and A/B/C/D labels are automated indicators, not objective factual verdicts.
+[**Try it live**](https://lumen-ecru.vercel.app) · [**Download the extension**](https://lumen-ecru.vercel.app/lumen-extension.zip) · [How it works](#how-it-works) · [Run it locally](docs/DEVELOPMENT.md)
 
-## Architecture
+English · [Português](README.pt-BR.md)
 
-- `lumen-web`: Next.js and React web application for account access, URL analysis, and the dashboard.
-- `lumen-backend`: Express API with TypeScript, Prisma, SQLite, JWT authentication, and optional OpenRouter integration.
-- `lumen-extension`: Chrome/Chromium Manifest V3 extension. It applies the local domain rules immediately and can call the backend when connected.
+</div>
 
-The three applications remain independent. There is no root workspace or shared dependency installation.
+<br />
 
-## Requirements
+<img src="docs/readme/landing.jpg" width="100%" alt="Lumen landing page: 'Mais contexto. Menos piloto automático.' with the green mascot and A/B/C/D labels" />
 
-- Node.js 22.23.2 LTS (see `.nvmrc`)
-- npm 10.9.8
-- Chrome or another Chromium browser to load the extension
+## Why I built it
 
-The repository enforces the Node 22 and npm 10 major versions during installation. With `nvm`, run `nvm use` from the repository root.
+Misinformation usually arrives as a link in a group chat or a post in your feed, and almost nobody stops to look at the source. The tools that exist tend to answer "true" or "false" without explaining why, which leads either to distrust or to blind trust.
 
-## Installation
+Lumen takes a different route: it **doesn't give verdicts**. It shows a score, an A/B/C/D label and a short explanation about the *source*, right where you are reading, and lets you decide.
 
-Clone the repository, then install each Node application independently:
+## What it does
 
-```bash
-cd lumen-backend
-npm ci
+<table>
+  <tr>
+    <td width="68%" valign="top">
+      <img src="docs/readme/dashboard.jpg" width="100%" alt="Lumen dashboard with the current estimate, a trend line, the A/B/C/D distribution and recently observed sources" />
+    </td>
+    <td width="32%" valign="top">
+      <img src="docs/readme/extension.jpg" width="100%" alt="Lumen extension popup showing score 92, label A, the domain and privacy controls" />
+    </td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Dashboard</b>: your recent estimate, trend, weekly average and A/B/C/D distribution, built only from observations that really exist.</td>
+    <td valign="top"><b>Extension</b>: the signal for the page you are on, without switching tabs.</td>
+  </tr>
+</table>
 
-cd ../lumen-web
-npm ci
+- **Signals, not verdicts.** Every source gets a 0–100 score and a label: A (reference), B (neutral or unknown), C (editorial caution) or D (higher risk). The interface always says it is an automated estimate, not fact-checking.
+- **Private by default.** Automatic observation starts **off**. When it is on, only the source's origin is sent (`https://site.com/`, never the full URL), and you can delete your history or revoke a connected browser at any time.
+- **Optional AI.** Classification comes from local source lists. If configured, Lumen can also ask a model through OpenRouter, and falls back to the local rules when it is unavailable.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Chrome extension<br/>(Manifest V3)"] -- "source origin only" --> B["API<br/>Express + Prisma"]
+    C["Web app<br/>Next.js"] --> B
+    B --> D[("SQLite")]
+    B -. optional .-> E["OpenRouter<br/>(AI)"]
 ```
 
-There is intentionally no dependency installation at the repository root. The extension has no package installation step.
-
-Copy each example environment file to its local counterpart before running the applications:
-
-```text
-lumen-backend/.env.example -> lumen-backend/.env
-lumen-web/.env.example     -> lumen-web/.env.local
-```
-
-Never commit the resulting local environment files.
-
-## Environment Variables
-
-Backend (`lumen-backend/.env`):
-
-| Variable | Purpose | Safe local example |
+| Part | Stack | What it does |
 | --- | --- | --- |
-| `PORT` | API port | `3000` |
-| `CORS_ORIGIN` | Allowed web origin | `http://localhost:3001` |
-| `REQUEST_BODY_LIMIT` | Maximum JSON body size | `16kb` |
-| `TRUST_PROXY_HOPS` | Trusted reverse-proxy hops; unset for direct local use | unset |
-| `DATABASE_URL` | Prisma SQLite connection | `file:./prisma/dev.db` |
-| `JWT_SECRET` | JWT signing secret (at least 32 bytes) | Generate a private random value |
-| `JWT_ISSUER` / `JWT_AUDIENCE` | Access-token contract | `lumen-api` / `lumen-web-extension` |
-| `RATE_LIMIT_*` | Register/login/analyze maxima and windows | See `.env.example` |
-| `ANALYZE_DUPLICATE_WINDOW_SECONDS` | Same-user duplicate suppression | `30` |
-| `HISTORY_METRICS_MAX_OBSERVATIONS` | Maximum valid observations used for dashboard history metrics (20–5000) | `1000` |
-| `OPENROUTER_API_KEY` | Optional OpenRouter credential | Obtain your own key |
-| `OPENROUTER_BASE_URL` | OpenRouter API base | `https://openrouter.ai/api/v1` |
-| `OPENROUTER_SITE_URL` | Application URL sent to OpenRouter | `http://localhost:3001` |
-| `OPENROUTER_APP_NAME` | Application name sent to OpenRouter | `Lumen` |
-| `OPENROUTER_TIMEOUT_MS` | Deadline for the whole provider request, including the response body | `20000` (default) |
+| `lumen-extension` | JavaScript, Chrome Manifest V3 | Applies the local domain rules instantly and syncs with your account when connected |
+| `lumen-backend` | Node.js, Express, TypeScript, Prisma, SQLite, Zod | Accounts, analysis, history and device sessions, with JWT auth and rate limiting |
+| `lumen-web` | Next.js, React, TypeScript | Landing page, sign up and login, and the dashboard |
 
-Frontend (`lumen-web/.env.local`):
+The three apps are independent on purpose: each one installs, runs and fails on its own.
 
-| Variable | Purpose | Safe local example |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Browser-visible backend URL | `http://localhost:3000` |
-| `NEXT_PUBLIC_SITE_URL` | Optional deployed site origin for canonical/Open Graph URLs | unset locally |
+## Decisions I'm proud of
 
-The committed example files contain placeholders only. Use deployment secret management for real credentials.
+- **Honest data.** Charts only show days that have observations. Nothing is interpolated or invented to make the dashboard look fuller.
+- **Short-lived tokens for the extension.** The extension uses 15-minute access tokens and rotating 30-day device tokens, and every connected browser can be revoked individually from the dashboard.
+- **URL minimization.** Paths, queries and fragments are removed before anything leaves the browser, so Lumen never stores what you were reading, only where it came from.
+- **Built in phases.** The project is being modernized step by step (security, data, privacy, UX), each phase in its own branch and pull request, with CI running lint, type checks, tests and dependency audits.
 
-## Running Locally
+## Limitations
 
-Start the backend on `http://localhost:3000`:
+- The analysis is based mainly on the domain and on static source lists. Lumen does not read the full article and does not verify whether a claim is true.
+- SQLite is fine for a prototype. A production database depends on real usage.
+- The extension is not on the Chrome Web Store yet. For now, it is installed from the ZIP.
+
+## Run it locally
+
+You need Node.js 22 and npm 10. Copy `lumen-backend/.env.example` to `.env` and `lumen-web/.env.example` to `.env.local`, then, in two terminals:
 
 ```bash
 cd lumen-backend
-npm run dev
+npm ci && npm run prisma:migrate:deploy && npm run dev   # API on http://localhost:3000
 ```
-
-For a new database, apply the committed Prisma migrations before starting the API:
-
-```bash
-cd lumen-backend
-npm run prisma:migrate:deploy
-```
-
-An existing pre-migration Lumen database must not run the baseline blindly. Back it up, run `npm run db:preflight`, and follow the reviewed baseline procedure in `docs/DATA_FOUNDATION_STATUS.md`.
-
-Start the frontend on `http://localhost:3001` in a second terminal:
 
 ```bash
 cd lumen-web
-npm run dev
+npm ci && npm run dev                                    # web on http://localhost:3001
 ```
 
-To run the extension locally:
+Then load `lumen-extension` as an unpacked extension in `chrome://extensions`. Environment variables, tests and packaging are in the **[development guide](docs/DEVELOPMENT.md)**.
 
-1. Keep the backend available on port 3000.
-2. Open `chrome://extensions` in Chrome/Chromium.
-3. Enable Developer mode and choose **Load unpacked**.
-4. Select the `lumen-extension` directory.
+<br />
 
-The extension's current development manifest allows the local backend at `http://localhost:3000`.
-
-To rebuild the downloadable development ZIP deterministically from the reviewed runtime-file list:
-
-```bash
-node lumen-extension/scripts/package-extension.mjs \
-  --channel development \
-  --output lumen-web/public/lumen-extension.zip
-```
-
-A production package must receive the real deployed HTTPS origins explicitly; the repository does not guess them or commit a production token/configuration:
-
-```bash
-node lumen-extension/scripts/package-extension.mjs \
-  --channel production \
-  --api-url https://api.example.invalid \
-  --dashboard-origin https://app.example.invalid \
-  --output lumen-extension/dist/lumen-extension-production.zip
-```
-
-Replace the `.invalid` examples with the approved deployment origins. Production mode rejects HTTP, paths, credentials, queries, and fragments. The generated ZIP is a CI artifact for review; publishing it to the Chrome Web Store is a separate manual action.
-
-Automatic observation starts disabled. If enabled in the popup, it observes only locally recognized source domains. Other pages require the explicit **Analyze this page** action. Only the source origin is sent to the backend; see `docs/PRIVACY_AND_OBSERVATION_SCOPE.md`.
-
-## Validation
-
-Run these commands in both `lumen-backend` and `lumen-web`:
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
-
-Backend tests can also be split by intent:
-
-```bash
-cd lumen-backend
-npm run test:unit
-npm run test:integration
-npm run test:coverage
-```
-
-Run the dependency audit policy with:
-
-```bash
-cd lumen-backend
-npm run audit:ci
-
-cd ../lumen-web
-npm audit --audit-level=high
-```
-
-Validate the extension from the repository root:
-
-```bash
-node --check lumen-extension/background.js
-node --check lumen-extension/content.js
-node --check lumen-extension/popup.js
-node -e "JSON.parse(require('node:fs').readFileSync('lumen-extension/manifest.json', 'utf8'))"
-node --test lumen-extension/test/*.test.js
-```
-
-The extension uses 15-minute access tokens in `chrome.storage.session` and rotating 30-day device refresh tokens in restricted `chrome.storage.local`. Connected installations can be reviewed and individually revoked in the dashboard. Apply the additive device-session migration before enabling this flow in a deployed backend; see `docs/PRODUCTION_EXTENSION_AND_DEVICE_SESSIONS.md`.
-
-Pull Requests targeting `main`, pushes to `main`, and a weekly schedule run these validations automatically through `.github/workflows/ci.yml`. See `docs/TESTING_AND_CI_STATUS.md` for the test strategy and `docs/CI_AND_BRANCH_PROTECTION.md` for recommended repository settings.
-
-## Current Limitations
-
-- Analysis is based mainly on the URL's domain and static source lists.
-- Complete article-content analysis and factual verification are not implemented.
-- SQLite remains appropriate for local/prototype use; a production database decision depends on measured concurrency and deployment requirements.
-- The project is being modernized incrementally; see `docs/PROJECT_AUDIT.md` and `docs/FOUNDATION_STATUS.md` for scope and remaining work.
+<div align="center">
+  <sub>Made by <a href="https://github.com/camileile">Camile Lima</a> in Garanhuns, Brazil.</sub>
+</div>
