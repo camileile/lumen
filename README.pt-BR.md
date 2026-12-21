@@ -18,6 +18,18 @@ Uma extensão de navegador e um painel que mostram sinais sobre as fontes que vo
 
 <img src="docs/readme/landing.jpg" width="100%" alt="Página inicial do Lumen: 'Mais contexto. Menos piloto automático.' com o mascote verde e os rótulos A/B/C/D" />
 
+## Como interpretar uma categoria
+
+A classificação guarda duas informações. A letra agrupa a fonte e o campo `knownSource` diz se houve correspondência na lista.
+
+| Endereço de exemplo | Categoria | Fonte reconhecida |
+| --- | --- | --- |
+| www.bbc.com | A | sim |
+| ibge.gov.br | B | sim |
+| example.org | B | não |
+
+A última linha mostra por que uma letra isolada pode enganar. Veja a [normalização e a busca por domínio](lumen-backend/src/domain/source-classifier.ts) e [como o histórico é agregado](lumen-backend/src/domain/analytics.ts).
+
 ## Por que eu fiz
 
 Desinformação costuma chegar como um link no grupo ou um post no feed, e quase ninguém para pra olhar a fonte. As ferramentas que existem costumam responder "verdadeiro" ou "falso" sem explicar o porquê, o que leva à desconfiança ou à confiança cega.

@@ -18,6 +18,18 @@ English · [Português](README.pt-BR.md)
 
 <img src="docs/readme/landing.jpg" width="100%" alt="Lumen landing page: 'Mais contexto. Menos piloto automático.' with the green mascot and A/B/C/D labels" />
 
+## How to read a category
+
+Classification keeps two pieces of information. The letter groups the source and `knownSource` records whether it matched an entry.
+
+| Example host | Category | Known source |
+| --- | --- | --- |
+| www.bbc.com | A | yes |
+| ibge.gov.br | B | yes |
+| example.org | B | no |
+
+The last row shows why a letter alone can be misleading. Explore [hostname matching](lumen-backend/src/domain/source-classifier.ts) and [history aggregation](lumen-backend/src/domain/analytics.ts).
+
 ## Why I built it
 
 Misinformation usually arrives as a link in a group chat or a post in your feed, and almost nobody stops to look at the source. The tools that exist tend to answer "true" or "false" without explaining why, which leads either to distrust or to blind trust.
